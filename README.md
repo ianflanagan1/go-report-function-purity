@@ -1,0 +1,104 @@
+# go-report-function-purity
+
+A command that reports, for a Go project, the verdict
+[go-facts-proven-purity](https://github.com/ianflanagan1/go-facts-proven-purity) gives each function the
+project declares: proven-purity-preserving or not, and for each one not
+proven, each aspect it fails with that aspect's first failure. It ends with
+how many functions are proven and how many functions each first failure
+stops, most first, so the causes worth removing from the analyzer or its
+catalog come first; then the functions of the standard library with no
+catalog entry that failures go through, by how many functions fail through
+each, so the ones most worth vetting for the catalog come first.
+
+It checks nothing: it fails only when a package doesn't load or type-check,
+never because a function isn't proven.
+
+## Using it
+
+In a project that uses go-preset-ianf-strict-2:
+
+```sh
+devbox run -- task purity-report
+```
+
+That runs, in the project's directory:
+
+```sh
+go run github.com/ianflanagan1/go-report-function-purity/cmd/go-report-function-purity report ./...
+```
+
+`report` takes any package patterns the go command does. It reads no test
+files.
+
+## Output
+
+```
+github.com/ianflanagan1/clikit
+…
+✅ findCommand: proven
+❌ ignoreHelp
+ambient-read 1/1: errors.Is runs code through its err runs code from a value the check can't trace, at clikit.go:122:14
+ambient-write 1/2: errors.Is runs code through its err runs code from a value the check can't trace, at clikit.go:122:14
+identity-reading(err) 1/1: errors.Is reads the identity of its err, at clikit.go:122:14 via errors.Is
+within-run-platform-variance 1/1: errors.Is runs code through its err runs code from a value the check can't trace, at clikit.go:122:14
+❌ writeUsage
+ambient-read 1/1: fmt.Errorf runs code through its a runs code from a value the check can't trace, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults > flag.isZeroValue
+ambient-write 1/1: fmt.Errorf runs code through its a runs code from a value the check can't trace, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults > flag.isZeroValue
+argument-changing(flagSet) 1/3: fmt.Fprintln runs code through its a may change what it is passed, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
+identity-reading(flagSet) 1/3: fmt.Fprintln runs code through its a may read the identity of what it is passed, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
+within-run-platform-variance 1/1: fmt.Errorf runs code through its a runs code from a value the check can't trace, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults > flag.isZeroValue
+foreign-code 1/1: reflect.mapaccess has no Go body the check can read, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults > flag.isZeroValue > (reflect.Value).MapIndex
+through uncataloged standard library, 10 of 10 failures: (*flag.FlagSet).PrintDefaults
+
+5 functions: 1 proven, 4 not proven.
+
+First failure of each function not proven, by how many functions it stops:
+  1  (*flag.FlagSet).Parse reads global-state
+  1  errors.Is runs code through its err runs code from a value the check can't trace
+  1  flag.NewFlagSet reads global-state
+  1  fmt.Errorf runs code through its a runs code from a value the check can't trace
+
+Standard-library functions with no catalog entry, by how many functions fail through each; vet one before giving it an entry:
+  2  (*flag.FlagSet).PrintDefaults (the only cause of 1)
+  1  (*flag.FlagSet).SetOutput
+```
+
+That is the report on clikit, without its first two functions. Under a
+function not proven, each aspect it fails has a line with the first failure
+of that aspect and how many failures of it there are: `ambient-write 1/2`
+shows the first of its two ambient-write failures.
+
+A function whose failures go through a function of the standard library
+that the operation-catalog has no entry for names each such function, and
+how many of its failures go through one: all ten of `writeUsage`'s go
+through `(*flag.FlagSet).PrintDefaults`. The analyzer judged that function
+by reading its body, which is stricter than an entry can be: an entry that
+someone has vetted against the function's source can set aside state the
+standard library keeps for itself. The last section counts, for each such
+function, how many functions fail through it, and how many of those have no
+other cause, so would be proven if a vetted entry recorded nothing that fails
+them. It suggests what to vet, never what the entry should say.
+
+The functions named are every one that stands behind a failure, not only
+those behind the failures shown: a failure through a function the code
+calls stands for all that function's failures of the same aspect, and names
+each such function of the standard library that any of them goes through.
+So an entry for one uncovers no other behind it. The list can be long: a
+function that reaches code built on reflection fails through most methods
+of `reflect.Value`.
+
+A proven function that runs code its caller supplies names the parameters it
+runs it through: `✅ Map: proven; runs its caller's code through f`.
+
+Each function is listed by name under its package, a method with its receiver
+type first. Positions in failures are relative to the current directory,
+apart from those outside it, such as a dependency's global initialization code, which stay absolute.
+
+## How it works
+
+It loads the packages with `golang.org/x/tools/go/packages`, every
+dependency's source among them, since go-facts-proven-purity reads that for
+its facts, and runs the analyzer with `golang.org/x/tools/go/analysis/checker`,
+which hands back each package's typed result. It doesn't run as go vet's
+vettool, so the build cache doesn't keep its facts between runs; a run on a
+small project takes a few seconds.
