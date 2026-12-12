@@ -16,23 +16,23 @@ func failing(failures ...provenpurity.Failure) provenpurity.Verdict {
 	return provenpurity.Verdict{Failures: failures, CodeRunningParameters: nil}
 }
 
-func failure(aspect provenpurity.Aspect, cause, position string, via ...string) provenpurity.Failure {
+func failure(aspect provenpurity.Aspect, cause string, position string, via ...string) provenpurity.Failure {
 	return provenpurity.Failure{Aspect: aspect, Parameter: "", Cause: cause, Position: position, Via: via, Uncataloged: nil}
 }
 
 // uncataloged is a failure that goes through name, a function of the
 // standard library with no catalog entry.
-func uncataloged(name string, aspect provenpurity.Aspect, cause, position string, via ...string) provenpurity.Failure {
+func uncataloged(name string, aspect provenpurity.Aspect, cause string, position string, via ...string) provenpurity.Failure {
 	return standingFor([]string{name}, aspect, cause, position, via...)
 }
 
 // standingFor is a failure that stands for several, which go through
 // names, functions of the standard library with no catalog entry.
-func standingFor(names []string, aspect provenpurity.Aspect, cause, position string, via ...string) provenpurity.Failure {
+func standingFor(names []string, aspect provenpurity.Aspect, cause string, position string, via ...string) provenpurity.Failure {
 	return provenpurity.Failure{Aspect: aspect, Parameter: "", Cause: cause, Position: position, Via: via, Uncataloged: names}
 }
 
-func function(pkg, name string, verdict provenpurity.Verdict) functionpurity.Function {
+func function(pkg string, name string, verdict provenpurity.Verdict) functionpurity.Function {
 	return functionpurity.Function{Package: pkg, Name: name, Verdict: verdict}
 }
 

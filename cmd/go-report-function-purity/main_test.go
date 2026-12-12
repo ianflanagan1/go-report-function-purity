@@ -31,7 +31,7 @@ type output struct {
 
 // runIn runs the program with arguments in dir, a fixture module outside
 // the workspace.
-func runIn(t *testing.T, program, dir string, arguments ...string) output {
+func runIn(t *testing.T, program string, dir string, arguments ...string) output {
 	t.Helper()
 	cmd := exec.CommandContext(t.Context(), program, arguments...)
 	cmd.Dir = dir

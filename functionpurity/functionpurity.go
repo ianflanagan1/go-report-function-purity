@@ -193,7 +193,7 @@ func aspects(failures []provenpurity.Failure) []aspect {
 // functions each stops, most first, then alphabetically.
 func byCount(counts map[string]int) []string {
 	keys := slices.Collect(maps.Keys(counts))
-	slices.SortFunc(keys, func(a, b string) int {
+	slices.SortFunc(keys, func(a string, b string) int {
 		return cmp.Or(cmp.Compare(counts[b], counts[a]), cmp.Compare(a, b))
 	})
 	return keys
@@ -201,7 +201,7 @@ func byCount(counts map[string]int) []string {
 
 // relative returns position, a file:line:column, with its file relative to
 // root, or unchanged when the file is outside root.
-func relative(root, position string) string {
+func relative(root string, position string) string {
 	rel, err := filepath.Rel(root, position)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return position

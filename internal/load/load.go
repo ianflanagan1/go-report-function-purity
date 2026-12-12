@@ -25,7 +25,7 @@ import (
 // function and method they declare with its verdict: the packages by import
 // path, and each one's functions in source order. It fails when a package
 // doesn't load or type-check.
-func Functions(ctx context.Context, dir string, env, patterns []string) ([]functionpurity.Function, error) {
+func Functions(ctx context.Context, dir string, env []string, patterns []string) ([]functionpurity.Function, error) {
 	provenpurityAnalyzer, err := provenpurity.NewAnalyzer()
 	if err != nil {
 		return nil, fmt.Errorf("building the provenpurity analyzer: %w", err)
@@ -56,7 +56,7 @@ func Functions(ctx context.Context, dir string, env, patterns []string) ([]funct
 		return nil, fmt.Errorf("running provenpurity: %w", err)
 	}
 	roots := slices.Clone(graph.Roots)
-	slices.SortFunc(roots, func(a, b *checker.Action) int {
+	slices.SortFunc(roots, func(a *checker.Action, b *checker.Action) int {
 		return strings.Compare(a.Package.PkgPath, b.Package.PkgPath)
 	})
 	var functions []functionpurity.Function
