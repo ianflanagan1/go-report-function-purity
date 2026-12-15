@@ -92,7 +92,7 @@ runs it through: `✅ Map: proven; runs its caller's code through f`.
 
 Each function is listed by name under its package, a method with its receiver
 type first. Positions in failures are relative to the current directory,
-apart from those outside it, such as a dependency's global initialization code, which stay absolute.
+apart from those outside it, which stay absolute.
 
 ## How it works
 
