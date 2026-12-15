@@ -4,11 +4,9 @@ A command that reports, for a Go project, the verdict
 [go-facts-proven-purity](https://github.com/ianflanagan1/go-facts-proven-purity) gives each function the
 project declares: proven-purity-preserving or not, and for each one not
 proven, each aspect it fails with that aspect's first failure. It ends with
-how many functions are proven and how many functions each first failure
-stops, most first, so the causes worth removing from the analyzer or its
-catalog come first; then the functions of the standard library with no
-catalog entry that failures go through, by how many functions fail through
-each, so the ones most worth vetting for the catalog come first.
+how many functions are proven, then the functions of the standard library
+with no catalog entry that failures go through, by how many functions fail
+through each, so the ones most worth vetting for the catalog come first.
 
 It checks nothing: it fails only when a package doesn't load or type-check,
 never because a function isn't proven.
@@ -51,12 +49,6 @@ foreign-code 1/1: reflect.mapaccess has no Go body the check can read, at clikit
 through uncataloged standard library, 10 of 10 failures: (*flag.FlagSet).PrintDefaults
 
 5 functions: 1 proven, 4 not proven.
-
-First failure of each function not proven, by how many functions it stops:
-  1  (*flag.FlagSet).Parse reads global-state
-  1  errors.Is runs code through its err runs code from a value the check can't trace
-  1  flag.NewFlagSet reads global-state
-  1  fmt.Errorf runs code through its a runs code from a value the check can't trace
 
 Standard-library functions with no catalog entry, by how many functions fail through each; vet one before giving it an entry:
   2  (*flag.FlagSet).PrintDefaults (the only cause of 1)

@@ -63,10 +63,6 @@ ambient-read 1/1: time.Now reads clock, at a/b/b.go:6:9 via clock.Now > clock.re
 within-run-platform-variance 1/1: panic reads runtime-settings, at a/b/b.go:7:2
 
 3 functions: 1 proven, 2 not proven.
-
-First failure of each function not proven, by how many functions it stops:
-  1  pointer-field-write changes what its x is bound to
-  1  time.Now reads clock
 `
 	if got != want {
 		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
@@ -89,35 +85,6 @@ func TestAProvenFunctionNamesTheParametersThroughWhichItRunsItsCallersCode(t *te
 	}
 }
 
-func TestTheFirstFailuresAreCountedMostCommonFirst(t *testing.T) {
-	t.Parallel()
-	clock := failing(failure(provenpurity.AspectAmbientRead, "time.Now reads clock", "/root/a.go:4:9"))
-	panics := failing(failure(provenpurity.AspectAmbientRead, "panic reads runtime-settings", "/root/a.go:9:2"))
-	got := functionpurity.Render("/root", []functionpurity.Function{
-		function("example.com/a", "A", clock),
-		function("example.com/a", "B", panics),
-		function("example.com/a", "C", panics),
-	})
-
-	want := `example.com/a
-❌ A
-ambient-read 1/1: time.Now reads clock, at a.go:4:9
-❌ B
-ambient-read 1/1: panic reads runtime-settings, at a.go:9:2
-❌ C
-ambient-read 1/1: panic reads runtime-settings, at a.go:9:2
-
-3 functions: 0 proven, 3 not proven.
-
-First failure of each function not proven, by how many functions it stops:
-  2  panic reads runtime-settings
-  1  time.Now reads clock
-`
-	if got != want {
-		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
-	}
-}
-
 func TestAPositionOutsideTheRootStaysAbsolute(t *testing.T) {
 	t.Parallel()
 	got := functionpurity.Render("/root", []functionpurity.Function{
@@ -131,9 +98,6 @@ func TestAPositionOutsideTheRootStaysAbsolute(t *testing.T) {
 ambient-read 1/1: yaml init reads global-state, at /mod/yaml/decode.go:335:19
 
 1 functions: 0 proven, 1 not proven.
-
-First failure of each function not proven, by how many functions it stops:
-  1  yaml init reads global-state
 `
 	if got != want {
 		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
@@ -157,9 +121,6 @@ ambient-read 1/3: time.Now reads clock, at a.go:4:9
 ambient-write 1/1: os.Setenv writes environment, at a.go:5:2
 
 1 functions: 0 proven, 1 not proven.
-
-First failure of each function not proven, by how many functions it stops:
-  1  time.Now reads clock
 `
 	if got != want {
 		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
@@ -191,10 +152,6 @@ ambient-write 1/1: unique.Make writes global-state, at a.go:11:9 via net/netip.P
 through uncataloged standard library, 2 of 3 failures: net/netip.ParseAddr, regexp.MustCompile
 
 2 functions: 0 proven, 2 not proven.
-
-First failure of each function not proven, by how many functions it stops:
-  1  time.Now reads clock
-  1  unique.Make reads global-state
 
 Standard-library functions with no catalog entry, by how many functions fail through each; vet one before giving it an entry:
   2  net/netip.ParseAddr (the only cause of 1)
@@ -230,10 +187,6 @@ ambient-write 1/1: os.Stderr is written, at a.go:9:9 via (*flag.FlagSet).PrintDe
 through uncataloged standard library, 1 of 1 failures: (*flag.FlagSet).PrintDefaults
 
 2 functions: 0 proven, 2 not proven.
-
-First failure of each function not proven, by how many functions it stops:
-  1  os.Exit writes process
-  1  os.Stderr is written
 
 Standard-library functions with no catalog entry, by how many functions fail through each; vet one before giving it an entry:
   2  (*flag.FlagSet).PrintDefaults (the only cause of 1)

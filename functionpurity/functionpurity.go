@@ -3,11 +3,9 @@
 // or not, and for one not proven each aspect it fails, with that aspect's
 // first failure and how many failures it has, and the functions of the
 // standard library with no catalog entry that its failures go through; then
-// how many are proven, how many functions each first failure stops, most
-// first, so that the causes worth removing from the analyzer or its catalog
-// come first, and how many functions fail through each such function of the
-// standard library, so that the ones most worth vetting for the catalog
-// come first.
+// how many are proven, and how many functions fail through each such
+// function of the standard library, so that the ones most worth vetting for
+// the catalog come first.
 package functionpurity
 
 import (
@@ -49,27 +47,7 @@ func Render(root string, functions []Function) string {
 	}
 	fmt.Fprintf(&b, "\n%d functions: %d proven, %d not proven.\n",
 		len(functions), len(functions)-len(unproven), len(unproven))
-	b.WriteString(firstFailures(unproven))
 	b.WriteString(uncatalogedFunctions(unproven))
-	return b.String()
-}
-
-// firstFailures returns the section that lists the first failure of each
-// function of unproven, none of them proven, by how many of them it stops,
-// or nothing where there are none.
-func firstFailures(unproven []Function) string {
-	if len(unproven) == 0 {
-		return ""
-	}
-	counts := map[string]int{}
-	for _, f := range unproven {
-		counts[f.Verdict.Failures[0].Cause]++
-	}
-	var b strings.Builder
-	b.WriteString("\nFirst failure of each function not proven, by how many functions it stops:\n")
-	for _, cause := range byCount(counts) {
-		fmt.Fprintf(&b, "  %d  %s\n", counts[cause], cause)
-	}
 	return b.String()
 }
 
@@ -189,8 +167,8 @@ func aspects(failures []provenpurity.Failure) []aspect {
 	return groups
 }
 
-// byCount lists the keys of counts, each a cause or a function, by how many
-// functions each stops, most first, then alphabetically.
+// byCount lists the keys of counts, each a function of the standard library,
+// by how many functions fail through each, most first, then alphabetically.
 func byCount(counts map[string]int) []string {
 	keys := slices.Collect(maps.Keys(counts))
 	slices.SortFunc(keys, func(a string, b string) int {
