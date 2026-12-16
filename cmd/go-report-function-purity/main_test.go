@@ -53,7 +53,7 @@ func TestReportPrintsTheVerdictOfEachFunctionInThePackagesTheArgumentsMatch(t *t
 	}
 
 	for _, want := range []string{
-		"example.com/fixture\n✅ Double: proven\n",
+		"example.com/fixture\n✅ Double\n",
 		"example.com/fixture/clock\n❌ Now\n",
 		"\n5 functions: 2 proven, 3 not proven.\n",
 	} {

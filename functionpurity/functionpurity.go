@@ -111,9 +111,9 @@ func uncatalogedOf(failures []provenpurity.Failure) uncataloged {
 // go through, with how many of its failures do.
 func line(root string, f Function) string {
 	if f.Verdict.Proven() {
-		entry := "✅ " + f.Name + ": proven"
+		entry := "✅ " + f.Name
 		if len(f.Verdict.CodeRunningParameters) > 0 {
-			entry += "; runs its caller's code through " + strings.Join(f.Verdict.CodeRunningParameters, ", ")
+			entry += ": runs its caller's code through " + strings.Join(f.Verdict.CodeRunningParameters, ", ")
 		}
 		return entry + "\n"
 	}

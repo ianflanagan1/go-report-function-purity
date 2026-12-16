@@ -33,7 +33,7 @@ files.
 ```
 github.com/ianflanagan1/clikit
 …
-✅ findCommand: proven
+✅ findCommand
 ❌ ignoreHelp
 ambient-read 1/1: errors.Is runs code through its err runs code from a value the check can't trace, at clikit.go:122:14
 ambient-write 1/2: errors.Is runs code through its err runs code from a value the check can't trace, at clikit.go:122:14
@@ -80,7 +80,7 @@ function that reaches code built on reflection fails through most methods
 of `reflect.Value`.
 
 A proven function that runs code its caller supplies names the parameters it
-runs it through: `✅ Map: proven; runs its caller's code through f`.
+runs it through: `✅ Map: runs its caller's code through f`.
 
 Each function is listed by name under its package, a method with its receiver
 type first. Positions in failures are relative to the current directory,

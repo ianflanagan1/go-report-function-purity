@@ -54,7 +54,7 @@ func TestTheReportListsEachFunctionUnderItsPackageWithItsVerdict(t *testing.T) {
 	})
 
 	want := `example.com/a
-✅ Double: proven
+✅ Double
 ❌ (*Counter).Reset
 argument-changing(this) 1/1: pointer-field-write changes what its x is bound to, at a/a.go:10:2
 example.com/a/b
@@ -76,7 +76,7 @@ func TestAProvenFunctionNamesTheParametersThroughWhichItRunsItsCallersCode(t *te
 	})
 
 	want := `example.com/a
-✅ Map: proven; runs its caller's code through f, g
+✅ Map: runs its caller's code through f, g
 
 1 functions: 1 proven, 0 not proven.
 `
