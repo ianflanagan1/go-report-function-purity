@@ -1,12 +1,18 @@
 # go-report-function-purity
 
-A command that reports, for a Go project, the verdict
+A command with two reports on a Go project's functions. `report` gives the
+verdict
 [go-facts-proven-purity](https://github.com/ianflanagan1/go-facts-proven-purity) gives each function the
 project declares: proven-purity-preserving or not, and for each one not
 proven, each aspect it fails with that aspect's first failure. It ends with
 how many functions are proven, then the functions of the standard library
 with no catalog entry that failures go through, by how many functions fail
 through each, so the ones most worth vetting for the catalog come first.
+
+`report-panics` gives the verdict of
+[go-facts-proven-non-throwing](https://github.com/ianflanagan1/go-facts-proven-non-throwing): whether each
+function is shown never to panic, and for each one not shown so, the ways it
+can.
 
 It checks nothing: it fails only when a package doesn't load or type-check,
 never because a function isn't proven.
@@ -25,10 +31,45 @@ That runs, in the project's directory:
 go run github.com/ianflanagan1/go-report-function-purity/cmd/go-report-function-purity report ./...
 ```
 
-`report` takes any package patterns the go command does. It reads no test
-files.
+For the report on panics, run the same command with `report-panics` in place
+of `report`; no task runs it yet. Each takes any package patterns the go
+command does, and reads no test files.
 
-## Output
+## The report on panics
+
+This is part of what `report-panics ./...` prints for clikit:
+
+```
+github.com/ianflanagan1/clikit
+…
+❌ ParseNoArguments
+(*flag.FlagSet).Parse 1/1: the operation-catalog says that it can panic, at clikit.go:100:25
+pointer-field-read if flagSet is nil 1/3: a nil pointer, at /…/src/flag/flag.go:440:11 via (*flag.FlagSet).Name
+✅ findCommand
+✅ ignoreHelp
+…
+
+5 functions: 2 proven, 3 not proven.
+```
+
+Under a function not proven is a line for each way it can panic: the
+operation that panics, in code-rulebook's name for it, or the function of the
+standard library that the operation-catalog says can; how many of its panics
+are of that way; why the first can happen; and where it is, with the calls on
+the way to it. `1/3` shows the first of three. `if flagSet is nil` marks
+a panic that only passing nil for that parameter causes, so a caller that
+never does has nothing to fear from it, and `in a goroutine` one that no
+recover in the function or its callers can stop. A function with more than
+five ways shows the five through the fewest calls, then how many more there
+are.
+
+The last line counts the functions proven, and how many of the others
+can panic only where a parameter is nil.
+
+Not proven doesn't mean that a function will panic: only that the analyzer
+couldn't show that it never does. Its README says what it can show.
+
+## The report on purity
 
 ```
 github.com/ianflanagan1/clikit
@@ -55,7 +96,7 @@ Standard-library functions with no catalog entry, by how many functions fail thr
   1  (*flag.FlagSet).SetOutput
 ```
 
-That is the report on clikit, without its first two functions. Under a
+That is what `report ./...` prints for clikit, without its first two functions. Under a
 function not proven, each aspect it fails has a line with the first failure
 of that aspect and how many failures of it there are: `ambient-write 1/2`
 shows the first of its two ambient-write failures.
@@ -89,11 +130,12 @@ apart from those outside it, which stay absolute.
 ## How it works
 
 It loads the packages with `golang.org/x/tools/go/packages`, every
-dependency's source among them, since go-facts-proven-purity reads that for
-its facts, and runs the analyzer with `golang.org/x/tools/go/analysis/checker`,
+dependency's source among them, since both analyzers read that for their
+facts, and runs the analyzer with `golang.org/x/tools/go/analysis/checker`,
 which hands back each package's typed result. It doesn't run as go vet's
 vettool, so the build cache doesn't keep its facts between runs; a run on a
-small project takes a few seconds.
+small project takes some ten seconds, and one on a project that imports the
+Go type checker several minutes.
 
 ## Developing
 

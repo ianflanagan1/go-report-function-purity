@@ -21,23 +21,24 @@ Run each as `devbox run -- task <name>`:
 | `lint` | The project's own rules: the pinned toolchain, no import from `testdata/`, and `coupled` |
 | `analyze` | `go vet`, golangci-lint (with exhaustruct, which requires every field in every struct literal, and exhaustive, which requires every constant of an enum in each switch on it), the custom analyzers, govulncheck and deadcode |
 | `test:unit` | `go test -race ./...` |
-| `test:all` (alias `test`) | `go test -race -tags integration ./...`, which would add integration tests; there are none yet |
+| `test:all` (alias `test`) | `go test -race -tags integration ./...`, the integration tests too: those that run `report-panics`, whose analyzer reads the whole runtime's source, about ten seconds for each |
 | `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, in that order, then `git add -A`; the hook and `task agent:land` run it |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`; for CI, and changes nothing |
 
 ## Tools and layout
 
-- `functionpurity` renders the report from plain values, with no I/O; test
-  it with verdicts built in the test. `internal/load` loads the packages and
-  runs go-facts-proven-purity; its tests run it on the fixture modules under
+- `functionpurity` renders the report on purity, and `functionpanics` the one
+  on panics, from plain values, with no I/O; test each with verdicts built in
+  the test. `internal/load` loads the packages and runs go-facts-proven-purity
+  or go-facts-proven-non-throwing; its tests run it on the fixture modules under
   `internal/load/testdata`, outside the workspace (`GOWORK=off`).
-  `cmd/go-report-function-purity` is a clikit program with one subcommand,
-  `report`.
+  `cmd/go-report-function-purity` is a clikit program with two subcommands,
+  `report` and `report-panics`.
 - It is a report, not a check: it must never exit non-zero because a
   function isn't proven, only when a package doesn't load or type-check.
 - code-rulebook registers it as the tool `go-report-function-purity` and the
   addon `function-purity-report`, which go-preset-ianf-strict-2 requires and
-  runs as its `purity-report` task.
+  runs as its `purity-report` task. Nothing runs `report-panics` yet.
 
 The tasks and linter settings come from go-preset-ianf-strict-2
 (`~/projects/go/presets/ianf-strict-2`): each task in `Taskfile.yml` runs the
@@ -49,7 +50,7 @@ there, not here.
 `plugin.json`. Its `GOTOOLCHAIN` must match the one in `plugin.json`, which
 `lint` checks: when the preset moves to a new Go release, change it here too.
 
-go-facts-proven-purity, clikit, code-rulebook and the custom analyzers
+go-facts-proven-purity, go-facts-proven-non-throwing, clikit, code-rulebook and the custom analyzers
 aren't required in `go.mod` yet. Until they are published and pinned,
 `go.work` (not committed, a symlink to `../../shared.go.work`, the workspace
 the Go projects in `~/projects/go` share) lists their modules, this module's

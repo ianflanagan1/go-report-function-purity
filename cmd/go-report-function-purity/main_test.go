@@ -63,6 +63,15 @@ func TestReportPrintsTheVerdictOfEachFunctionInThePackagesTheArgumentsMatch(t *t
 	}
 }
 
+func TestReportPanicsNeedsAPackagePattern(t *testing.T) {
+	t.Parallel()
+	program := build(t)
+
+	if got := runIn(t, program, filepath.Join("..", "..", "internal", "load", "testdata", "fixture"), "report-panics"); got.err == nil {
+		t.Error("report-panics succeeded with no package pattern")
+	}
+}
+
 func TestReportFailsWhenAPackageDoesNotBuild(t *testing.T) {
 	t.Parallel()
 	program := build(t)
