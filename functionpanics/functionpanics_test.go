@@ -16,7 +16,7 @@ func function(name string, failures ...provennonthrowing.Failure) functionpanics
 func outOfRange(position string, via ...string) provennonthrowing.Failure {
 	return provennonthrowing.Failure{
 		Operation: "slice-index-read", Cause: "the index can be out of range", Thrown: provennonthrowing.ThrownByRuntime,
-		ThrownType: "", NilParameter: "", Goroutine: false, Position: position, Via: via,
+		ThrownType: "", NilParameter: "", Goroutine: false, Later: false, Position: position, Via: via,
 	}
 }
 
@@ -24,7 +24,7 @@ func outOfRange(position string, via ...string) provennonthrowing.Failure {
 func statement(position string, inGoroutine bool) provennonthrowing.Failure {
 	return provennonthrowing.Failure{
 		Operation: "panic", Cause: "a panic statement", Thrown: provennonthrowing.ThrownPlain,
-		ThrownType: "string", NilParameter: "", Goroutine: inGoroutine, Position: position, Via: nil,
+		ThrownType: "string", NilParameter: "", Goroutine: inGoroutine, Later: false, Position: position, Via: nil,
 	}
 }
 
@@ -32,7 +32,7 @@ func statement(position string, inGoroutine bool) provennonthrowing.Failure {
 func nilParameter(name string, position string) provennonthrowing.Failure {
 	return provennonthrowing.Failure{
 		Operation: "pointer-field-read", Cause: "a nil pointer", Thrown: provennonthrowing.ThrownByRuntime,
-		ThrownType: "", NilParameter: name, Goroutine: false, Position: position, Via: nil,
+		ThrownType: "", NilParameter: name, Goroutine: false, Later: false, Position: position, Via: nil,
 	}
 }
 
