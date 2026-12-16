@@ -17,7 +17,7 @@ func failing(failures ...provenpurity.Failure) provenpurity.Verdict {
 }
 
 func failure(aspect provenpurity.Aspect, cause string, position string, via ...string) provenpurity.Failure {
-	return provenpurity.Failure{Aspect: aspect, Parameter: "", Cause: cause, Position: position, Via: via, Uncataloged: nil}
+	return provenpurity.Failure{Aspect: aspect, Parameter: "", Cause: cause, Position: position, Via: via, Uncataloged: provenpurity.Uncataloged{Named: nil, Held: nil}}
 }
 
 // uncataloged is a failure that goes through name, a function of the
@@ -29,7 +29,12 @@ func uncataloged(name string, aspect provenpurity.Aspect, cause string, position
 // standingFor is a failure that stands for several, which go through
 // names, functions of the standard library with no catalog entry.
 func standingFor(names []string, aspect provenpurity.Aspect, cause string, position string, via ...string) provenpurity.Failure {
-	return provenpurity.Failure{Aspect: aspect, Parameter: "", Cause: cause, Position: position, Via: via, Uncataloged: names}
+	return goingThrough(provenpurity.Uncataloged{Named: names, Held: nil}, aspect, cause, position, via...)
+}
+
+// goingThrough is a failure that goes through functions.
+func goingThrough(functions provenpurity.Uncataloged, aspect provenpurity.Aspect, cause string, position string, via ...string) provenpurity.Failure {
+	return provenpurity.Failure{Aspect: aspect, Parameter: "", Cause: cause, Position: position, Via: via, Uncataloged: functions}
 }
 
 func function(pkg string, name string, verdict provenpurity.Verdict) functionpurity.Function {
@@ -44,7 +49,7 @@ func TestTheReportListsEachFunctionUnderItsPackageWithItsVerdict(t *testing.T) {
 			provenpurity.Failure{
 				Aspect: provenpurity.AspectArgumentChanging, Parameter: "this",
 				Cause: "pointer-field-write changes what its x is bound to", Position: "/root/a/a.go:10:2", Via: nil,
-				Uncataloged: nil,
+				Uncataloged: provenpurity.Uncataloged{Named: nil, Held: nil},
 			},
 		)),
 		function("example.com/a/b", "Later", failing(
@@ -153,7 +158,7 @@ through uncataloged standard library, 2 of 3 failures: net/netip.ParseAddr, rege
 
 2 functions: 0 proven, 2 not proven.
 
-Standard-library functions with no catalog entry, by how many functions fail through each; vet one before giving it an entry:
+Standard-library functions with no catalog entry that the code or a dependency names, by how many functions fail through each; vet one before giving it an entry:
   2  net/netip.ParseAddr (the only cause of 1)
   1  regexp.MustCompile
 `
@@ -188,9 +193,103 @@ through uncataloged standard library, 1 of 1 failures: (*flag.FlagSet).PrintDefa
 
 2 functions: 0 proven, 2 not proven.
 
-Standard-library functions with no catalog entry, by how many functions fail through each; vet one before giving it an entry:
+Standard-library functions with no catalog entry that the code or a dependency names, by how many functions fail through each; vet one before giving it an entry:
   2  (*flag.FlagSet).PrintDefaults (the only cause of 1)
   1  (*flag.FlagSet).Parse
+`
+	if got != want {
+		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestAMethodReachedOnlyThroughAValuesTypeIsListedUnderTheTypeApartFromTheFunctionsTheCodeNames(t *testing.T) {
+	t.Parallel()
+	got := functionpurity.Render("/root", []functionpurity.Function{
+		function("example.com/a", "Print", failing(
+			goingThrough(provenpurity.Uncataloged{Named: nil, Held: []string{"(*text/tabwriter.Writer).Flush", "(*text/tabwriter.Writer).Init"}},
+				provenpurity.AspectAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
+		)),
+		function("example.com/a", "Log", failing(
+			failure(provenpurity.AspectAmbientRead, "time.Now reads clock", "/root/a.go:8:9"),
+			goingThrough(provenpurity.Uncataloged{Named: []string{"math/rand.Int"}, Held: []string{"(*text/tabwriter.Writer).Write", "(*math/rand.Rand).Int"}},
+				provenpurity.AspectAmbientWrite, "a write", "/root/a.go:9:9", "math/rand.Int"),
+		)),
+	})
+
+	want := `example.com/a
+❌ Print
+ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
+through uncataloged standard library, 1 of 1 failures: methods of *text/tabwriter.Writer
+❌ Log
+ambient-read 1/1: time.Now reads clock, at a.go:8:9
+ambient-write 1/1: a write, at a.go:9:9 via math/rand.Int
+through uncataloged standard library, 1 of 2 failures: math/rand.Int, methods of *math/rand.Rand, methods of *text/tabwriter.Writer
+
+2 functions: 0 proven, 2 not proven.
+
+Standard-library functions with no catalog entry that the code or a dependency names, by how many functions fail through each; vet one before giving it an entry:
+  1  math/rand.Int
+
+Methods with no catalog entry that no code names, reached only because code that can run any method of a value gets one of their type, by how many functions fail through the type's:
+  2  *text/tabwriter.Writer: Flush, Init, Write (the only cause of 1)
+  1  *math/rand.Rand: Int
+`
+	if got != want {
+		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestAMethodThatAnyFunctionNamesIsListedOnlyAmongTheFunctionsTheCodeNames(t *testing.T) {
+	t.Parallel()
+	got := functionpurity.Render("/root", []functionpurity.Function{
+		function("example.com/a", "Flush", failing(
+			goingThrough(provenpurity.Uncataloged{Named: []string{"(*text/tabwriter.Writer).Flush"}, Held: []string{"(*text/tabwriter.Writer).Flush"}},
+				provenpurity.AspectAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
+		)),
+		function("example.com/a", "Print", failing(
+			goingThrough(provenpurity.Uncataloged{Named: nil, Held: []string{"(*text/tabwriter.Writer).Flush"}},
+				provenpurity.AspectAmbientRead, "a read", "/root/a.go:8:9", "(*text/tabwriter.Writer).Flush"),
+		)),
+	})
+
+	want := `example.com/a
+❌ Flush
+ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
+through uncataloged standard library, 1 of 1 failures: (*text/tabwriter.Writer).Flush
+❌ Print
+ambient-read 1/1: a read, at a.go:8:9 via (*text/tabwriter.Writer).Flush
+through uncataloged standard library, 1 of 1 failures: methods of *text/tabwriter.Writer
+
+2 functions: 0 proven, 2 not proven.
+
+Standard-library functions with no catalog entry that the code or a dependency names, by how many functions fail through each; vet one before giving it an entry:
+  2  (*text/tabwriter.Writer).Flush (the only cause of 2)
+`
+	if got != want {
+		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestTheReportSaysSoWhereTheCodeNamesNoneOfTheUncatalogedFunctions(t *testing.T) {
+	t.Parallel()
+	got := functionpurity.Render("/root", []functionpurity.Function{
+		function("example.com/a", "Print", failing(
+			goingThrough(provenpurity.Uncataloged{Named: nil, Held: []string{"(*text/tabwriter.Writer).Flush"}},
+				provenpurity.AspectAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
+		)),
+	})
+
+	want := `example.com/a
+❌ Print
+ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
+through uncataloged standard library, 1 of 1 failures: methods of *text/tabwriter.Writer
+
+1 functions: 0 proven, 1 not proven.
+
+Standard-library functions with no catalog entry that the code or a dependency names: none
+
+Methods with no catalog entry that no code names, reached only because code that can run any method of a value gets one of their type, by how many functions fail through the type's:
+  1  *text/tabwriter.Writer: Flush (the only cause of 1)
 `
 	if got != want {
 		t.Errorf("Render gave\n%s\nwant\n%s", got, want)

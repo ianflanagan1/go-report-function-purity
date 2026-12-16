@@ -7,7 +7,8 @@ project declares: proven-purity-preserving or not, and for each one not
 proven, each aspect it fails with that aspect's first failure. It ends with
 how many functions are proven, then the functions of the standard library
 with no catalog entry that failures go through, by how many functions fail
-through each, so the ones most worth vetting for the catalog come first.
+through each, so the ones most worth vetting for the catalog come first, with
+the methods that no code names apart from the rest.
 
 `report-panics` gives the verdict of
 [go-facts-proven-non-throwing](https://github.com/ianflanagan1/go-facts-proven-non-throwing): whether each
@@ -76,49 +77,77 @@ github.com/ianflanagan1/clikit
 …
 ✅ findCommand
 ❌ ignoreHelp
-ambient-read 1/1: errors.Is runs code through its err runs code from a value the check can't trace, at clikit.go:122:14
-ambient-write 1/2: errors.Is runs code through its err runs code from a value the check can't trace, at clikit.go:122:14
-identity-reading(err) 1/1: errors.Is reads the identity of its err, at clikit.go:122:14 via errors.Is
-within-run-platform-variance 1/1: errors.Is runs code through its err runs code from a value the check can't trace, at clikit.go:122:14
+ambient-read 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
+ambient-write 1/2: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
+argument-changing(err) 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, so it may change what it is passed, at clikit.go:122:14
+identity-reading(err) 1/3: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, so it may compare what it is passed by identity, at clikit.go:122:14
+within-run-platform-variance 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
 ❌ writeUsage
-ambient-read 1/1: fmt.Errorf runs code through its a runs code from a value the check can't trace, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults > flag.isZeroValue
-ambient-write 1/1: fmt.Errorf runs code through its a runs code from a value the check can't trace, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults > flag.isZeroValue
-argument-changing(flagSet) 1/3: fmt.Fprintln runs code through its a may change what it is passed, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
-identity-reading(flagSet) 1/3: fmt.Fprintln runs code through its a may read the identity of what it is passed, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
-within-run-platform-variance 1/1: fmt.Errorf runs code through its a runs code from a value the check can't trace, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults > flag.isZeroValue
-foreign-code 1/1: reflect.mapaccess has no Go body the check can read, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults > flag.isZeroValue > (reflect.Value).MapIndex
-through uncataloged standard library, 10 of 10 failures: (*flag.FlagSet).PrintDefaults
+ambient-read 1/2: (*flag.FlagSet).PrintDefaults reads global-state, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
+ambient-write 1/1: (*flag.FlagSet).PrintDefaults writes console, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
 
 5 functions: 1 proven, 4 not proven.
-
-Standard-library functions with no catalog entry, by how many functions fail through each; vet one before giving it an entry:
-  2  (*flag.FlagSet).PrintDefaults (the only cause of 1)
-  1  (*flag.FlagSet).SetOutput
 ```
 
-That is what `report ./...` prints for clikit, without its first two functions. Under a
-function not proven, each aspect it fails has a line with the first failure
-of that aspect and how many failures of it there are: `ambient-write 1/2`
-shows the first of its two ambient-write failures.
+That is what `report ./...` prints for clikit, without its first two
+functions. Under a function not proven, each aspect it fails has a line with
+the first failure of that aspect and how many failures of it there are:
+`ambient-write 1/2` shows the first of its two ambient-write failures.
 
-A function whose failures go through a function of the standard library
-that the operation-catalog has no entry for names each such function, and
-how many of its failures go through one: all ten of `writeUsage`'s go
-through `(*flag.FlagSet).PrintDefaults`. The analyzer judged that function
-by reading its body, which is stricter than an entry can be: an entry that
+Failures can go through functions of the standard library that the
+operation-catalog has no entry for, as some of basicimporter's do:
+
+```
+❌ main
+ambient-read 1/17: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
+ambient-write 1/56: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
+within-run-platform-variance 1/11: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
+foreign-code 1/1: internal/poll.fdopendir has no Go body the check can read, at cmd/basicimporter/main.go:26:22 via (*internal/poll.FD).OpenDir
+through uncataloged standard library, 7 of 85 failures: methods of *internal/poll.FD, methods of *syscall.Iovec
+…
+
+15 functions: 6 proven, 9 not proven.
+
+Standard-library functions with no catalog entry that the code or a dependency names: none
+
+Methods with no catalog entry that no code names, reached only because code that can run any method of a value gets one of their type, by how many functions fail through the type's:
+  1  *internal/poll.FD: Accept, Close, Dup, …, Writev
+  1  *syscall.Iovec: SetLen
+```
+
+The report cuts nothing: `…` stands here for more functions, and more
+methods of `*internal/poll.FD`. The analyzer judged each such function by
+reading its body, which is stricter than an entry can be: an entry that
 someone has vetted against the function's source can set aside state the
-standard library keeps for itself. The last section counts, for each such
-function, how many functions fail through it, and how many of those have no
-other cause, so would be proven if a vetted entry recorded nothing that fails
-them. It suggests what to vet, never what the entry should say.
+standard library keeps for itself. The line that ends a function's entry names those its failures go through,
+and says how many of its failures go through one. The two sections at the end
+tell them apart by how the code reaches them:
+
+- **Those that the code or a dependency names**, by calling them or taking
+  them as values. These are the ones to vet, and the list says `none` where
+  there are none.
+- **The methods that no code names**, under the type that has them. A value
+  of the type was built, or passed to code that can run any method of it, as
+  `fmt.Sprint(flagSet)` can run those of `*flag.FlagSet`. An entry for one
+  can matter too, where it is a method the code could call: that call fails
+  through `(*flag.FlagSet).Output`, which has no entry. A method of an
+  internal package's type, such as `*internal/poll.FD`, which an `*os.File`
+  holds, is seldom worth one. A method that any code names is in the first
+  section only.
+
+Each line counts the functions that fail through the function, or through a
+method of the type, and how many of those have no other cause, so would be
+proven if vetted entries recorded nothing that fails them. It suggests what
+to vet, never what the entry should say.
 
 The functions named are every one that stands behind a failure, not only
 those behind the failures shown: a failure through a function the code
 calls stands for all that function's failures of the same aspect, and names
-each such function of the standard library that any of them goes through.
-So an entry for one uncovers no other behind it. The list can be long: a
-function that reaches code built on reflection fails through most methods
-of `reflect.Value`.
+each such function of the standard library that any of them goes through. So
+an entry that says no more than the analyzer read in the function's body
+uncovers no other behind it. One that says more can: an entry that tags a
+parameter as code-running where the body doesn't show it makes each call run
+the methods of what it passes there, and lists those that have no entry.
 
 A proven function that runs code its caller supplies names the parameters it
 runs it through: `✅ Map: runs its caller's code through f`.
