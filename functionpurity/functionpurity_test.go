@@ -9,11 +9,11 @@ import (
 )
 
 func proven(codeRunning ...string) provenpurity.Verdict {
-	return provenpurity.Verdict{Failures: nil, CodeRunningParameters: codeRunning, ConvertedTypeParameters: nil}
+	return provenpurity.Verdict{Failures: nil, CodeRunningParameters: codeRunning, ResultRunningParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil}
 }
 
 func failing(failures ...provenpurity.Failure) provenpurity.Verdict {
-	return provenpurity.Verdict{Failures: failures, CodeRunningParameters: nil, ConvertedTypeParameters: nil}
+	return provenpurity.Verdict{Failures: failures, CodeRunningParameters: nil, ResultRunningParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil}
 }
 
 func failure(aspect provenpurity.Aspect, cause string, position string, via ...string) provenpurity.Failure {
