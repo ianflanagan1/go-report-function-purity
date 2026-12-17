@@ -37,8 +37,9 @@ Run each as `devbox run -- task <name>`:
 - It is a report, not a check: it must never exit non-zero because a
   function isn't proven, only when a package doesn't load or type-check.
 - code-rulebook registers it as the tool `go-report-function-purity` and the
-  addon `function-purity-report`, which go-preset-ianf-strict-2 requires and
-  runs as its `purity-report` task. Nothing runs `report-panics` yet.
+  addons `function-purity-report` and `function-throw-report`, which
+  go-preset-ianf-strict-2 requires and runs as its `purity-report` task, with
+  `report`, and its `throw-report` task, with `report-panics`.
 
 The tasks and linter settings come from go-preset-ianf-strict-2
 (`~/projects/go/presets/ianf-strict-2`): each task in `Taskfile.yml` runs the

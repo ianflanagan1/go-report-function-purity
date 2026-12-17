@@ -32,9 +32,14 @@ That runs, in the project's directory:
 go run github.com/ianflanagan1/go-report-function-purity/cmd/go-report-function-purity report ./...
 ```
 
-For the report on panics, run the same command with `report-panics` in place
-of `report`; no task runs it yet. Each takes any package patterns the go
-command does, and reads no test files.
+For the report on panics:
+
+```sh
+devbox run -- task throw-report
+```
+
+That runs the same command with `report-panics` in place of `report`. Each
+takes any package patterns the go command does, and reads no test files.
 
 ## The report on panics
 
