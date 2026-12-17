@@ -108,8 +108,6 @@ through uncataloged standard library, 7 of 85 failures: methods of *internal/pol
 
 15 functions: 6 proven, 9 not proven.
 
-Standard-library functions with no catalog entry that the code or a dependency names: none
-
 Methods with no catalog entry that no code names, reached only because code that can run any method of a value gets one of their type, by how many functions fail through the type's:
   1  *internal/poll.FD: Accept, Close, Dup, …, Writev
   1  *syscall.Iovec: SetLen
@@ -120,12 +118,12 @@ methods of `*internal/poll.FD`. The analyzer judged each such function by
 reading its body, which is stricter than an entry can be: an entry that
 someone has vetted against the function's source can set aside state the
 standard library keeps for itself. The line that ends a function's entry names those its failures go through,
-and says how many of its failures go through one. The two sections at the end
-tell them apart by how the code reaches them:
+and says how many of its failures go through one. Up to two sections
+at the end tell them apart by how the code reaches them, each left out where
+it would list nothing, as the first is here:
 
 - **Those that the code or a dependency names**, by calling them or taking
-  them as values. These are the ones to vet, and the list says `none` where
-  there are none.
+  them as values. These are the ones to vet.
 - **The methods that no code names**, under the type that has them. A value
   of the type was built, or passed to code that can run any method of it, as
   `fmt.Sprint(flagSet)` can run those of `*flag.FlagSet`. An entry for one

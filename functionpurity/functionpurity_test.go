@@ -270,7 +270,7 @@ Standard-library functions with no catalog entry that the code or a dependency n
 	}
 }
 
-func TestTheReportSaysSoWhereTheCodeNamesNoneOfTheUncatalogedFunctions(t *testing.T) {
+func TestTheReportLeavesOutTheFunctionsTheCodeNamesWhereItNamesNone(t *testing.T) {
 	t.Parallel()
 	got := functionpurity.Render("/root", []functionpurity.Function{
 		function("example.com/a", "Print", failing(
@@ -285,8 +285,6 @@ ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
 through uncataloged standard library, 1 of 1 failures: methods of *text/tabwriter.Writer
 
 1 functions: 0 proven, 1 not proven.
-
-Standard-library functions with no catalog entry that the code or a dependency names: none
 
 Methods with no catalog entry that no code names, reached only because code that can run any method of a value gets one of their type, by how many functions fail through the type's:
   1  *text/tabwriter.Writer: Flush (the only cause of 1)

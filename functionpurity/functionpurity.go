@@ -63,7 +63,7 @@ const (
 // the type that has them, the methods that none does. Each function, and
 // each such type, comes with how many of unproven fail through it, and how
 // many it is the only cause of: those whose every failure goes through it
-// alone. It returns nothing where no failure goes through one.
+// alone. A section with nothing to list is left out.
 func uncatalogedFunctions(unproven []Function) string {
 	named := namedByAny(unproven)
 	functions, types := newCauses(), newCauses()
@@ -81,9 +81,6 @@ func uncatalogedFunctions(unproven []Function) string {
 		functions.add(callees, only)
 		types.add(holders, only)
 	}
-	if len(functions.stopped)+len(types.stopped) == 0 {
-		return ""
-	}
 	return namedSection(functions) + heldSection(types, methods)
 }
 
@@ -99,11 +96,11 @@ func namedByAny(unproven []Function) map[string]bool {
 	return named
 }
 
-// namedSection lists the functions that some code names, or says that there
-// are none.
+// namedSection lists the functions that some code names, and is empty where
+// there are none.
 func namedSection(functions causes) string {
 	if len(functions.stopped) == 0 {
-		return "\n" + namedHeading + ": none\n"
+		return ""
 	}
 	return "\n" + namedHeading + ", by how many functions fail through each; vet one before giving it an entry:\n" +
 		functions.lines(func(name string) string { return name })
