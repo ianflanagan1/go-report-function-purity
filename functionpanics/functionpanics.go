@@ -20,8 +20,9 @@ import (
 type Function struct {
 	// Package is the import path of the package that declares it.
 	Package string
-	// Name is its name; a method's has its receiver type first, as in
-	// (*Counter).Reset.
+	// Name is its name qualified by its package's name, as in
+	// counting.Double; a method's has its receiver type first, as in
+	// (*counting.Counter).Reset.
 	Name string
 	// Verdict is what go-facts-proven-non-throwing finds of it.
 	Verdict provennonthrowing.Verdict

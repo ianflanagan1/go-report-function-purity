@@ -48,11 +48,11 @@ This is part of what `report-panics ./...` prints for clikit:
 ```
 github.com/ianflanagan1/clikit
 …
-❌ ParseNoArguments
+❌ clikit.ParseNoArguments
 (*flag.FlagSet).Parse 1/1: the operation-catalog says that it can panic, at clikit.go:100:25
 pointer-field-read if flagSet is nil 1/3: a nil pointer, at /…/src/flag/flag.go:440:11 via (*flag.FlagSet).Name
-✅ findCommand
-✅ ignoreHelp
+✅ clikit.findCommand
+✅ clikit.ignoreHelp
 …
 
 5 functions: 2 proven, 3 not proven.
@@ -80,14 +80,14 @@ couldn't show that it never does. Its README says what it can show.
 ```
 github.com/ianflanagan1/clikit
 …
-✅ findCommand
-❌ ignoreHelp
+✅ clikit.findCommand
+❌ clikit.ignoreHelp
 ambient-read 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
 ambient-write 1/2: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
 argument-changing(err) 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, so it may change what it is passed, at clikit.go:122:14
 identity-reading(err) 1/3: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, so it may compare what it is passed by identity, at clikit.go:122:14
 within-run-platform-variance 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
-❌ writeUsage
+❌ clikit.writeUsage
 ambient-read 1/2: (*flag.FlagSet).PrintDefaults reads global-state, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
 ambient-write 1/1: (*flag.FlagSet).PrintDefaults writes console, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
 
@@ -103,7 +103,7 @@ Failures can go through functions of the standard library that the
 operation-catalog has no entry for, as some of basicimporter's do:
 
 ```
-❌ main
+❌ main.main
 ambient-read 1/17: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
 ambient-write 1/56: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
 within-run-platform-variance 1/11: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
@@ -153,13 +153,15 @@ parameter as code-running where the body doesn't show it makes each call run
 the methods of what it passes there, and lists those that have no entry.
 
 A proven function that runs code its caller supplies names the parameters it
-runs it through: `✅ Map: runs its caller's code through f`. One that makes a
+runs it through: `✅ iter.Map: runs its caller's code through f`. One that makes a
 string of a slice's bytes without copying them names the parameters whose
 bytes the string shares, since its caller can change those later:
-`✅ View: makes a string that shares the bytes of b`.
+`✅ text.View: makes a string that shares the bytes of b`.
 
-Each function is listed by name under its package, a method with its receiver
-type first. Positions in failures are relative to the current directory,
+Each function is listed under its package's import path, by its name qualified
+with the package's name, as in `clikit.findCommand`. A method has its receiver
+type first: `(*flag.FlagSet).Parse` is the method `Parse` of `*FlagSet` in
+package `flag`. Positions in failures are relative to the current directory,
 apart from those outside it, which stay absolute.
 
 ## How it works

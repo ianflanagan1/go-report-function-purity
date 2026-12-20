@@ -30,11 +30,11 @@ func TestEveryFunctionDeclaredInTheMatchedPackagesIsSaidToPanicOrNot(t *testing.
 		got = append(got, fmt.Sprintf("%s %s proven=%t", f.Package, f.Name, f.Verdict.Proven()))
 	}
 	want := []string{
-		"example.com/fixture Double proven=true",
-		"example.com/fixture Later proven=true",
-		"example.com/fixture (Counter).Next proven=true",
-		"example.com/fixture (*Counter).Reset proven=false",
-		"example.com/fixture/clock Now proven=true",
+		"example.com/fixture fixture.Double proven=true",
+		"example.com/fixture fixture.Later proven=true",
+		"example.com/fixture (fixture.Counter).Next proven=true",
+		"example.com/fixture (*fixture.Counter).Reset proven=false",
+		"example.com/fixture/clock clock.Now proven=true",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("PanickingFunctions gave\n%q\nwant\n%q", got, want)

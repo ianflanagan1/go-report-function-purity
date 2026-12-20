@@ -32,11 +32,11 @@ func TestEveryFunctionDeclaredInTheMatchedPackagesGetsItsVerdictInSourceOrder(t 
 		got = append(got, fmt.Sprintf("%s %s proven=%t", f.Package, f.Name, f.Verdict.Proven()))
 	}
 	want := []string{
-		"example.com/fixture Double proven=true",
-		"example.com/fixture Later proven=false",
-		"example.com/fixture (Counter).Next proven=true",
-		"example.com/fixture (*Counter).Reset proven=false",
-		"example.com/fixture/clock Now proven=false",
+		"example.com/fixture fixture.Double proven=true",
+		"example.com/fixture fixture.Later proven=false",
+		"example.com/fixture (fixture.Counter).Next proven=true",
+		"example.com/fixture (*fixture.Counter).Reset proven=false",
+		"example.com/fixture/clock clock.Now proven=false",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("Functions gave\n%q\nwant\n%q", got, want)
@@ -62,9 +62,9 @@ func TestOnlyADeclarationTheProjectSelectsByBuildFailsTheFunctionThatNamesIt(t *
 		got = append(got, fmt.Sprintf("%s %s proven=%t", f.Package, f.Name, f.Verdict.Proven()))
 	}
 	want := []string{
-		"example.com/project CallsTheDependencys proven=true",
-		"example.com/project CallsItsOwn proven=false",
-		"example.com/project separator proven=true",
+		"example.com/project project.CallsTheDependencys proven=true",
+		"example.com/project project.CallsItsOwn proven=false",
+		"example.com/project project.separator proven=true",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("Functions gave\n%q\nwant\n%q", got, want)

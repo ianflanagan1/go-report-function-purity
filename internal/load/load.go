@@ -152,12 +152,13 @@ func declared(pkg *packages.Package) []*types.Func {
 	return functions
 }
 
-// name returns fn's name, with its receiver type first for a method, as in
-// (*Counter).Reset, written relative to fn's package.
+// name returns fn's name qualified by the name of its package, as in
+// counting.Double, with its receiver type first for a method, as in
+// (*counting.Counter).Reset.
 func name(fn *types.Func) string {
 	recv := fn.Signature().Recv()
 	if recv == nil {
-		return fn.Name()
+		return fn.Pkg().Name() + "." + fn.Name()
 	}
-	return "(" + types.TypeString(recv.Type(), types.RelativeTo(fn.Pkg())) + ")." + fn.Name()
+	return "(" + types.TypeString(recv.Type(), (*types.Package).Name) + ")." + fn.Name()
 }

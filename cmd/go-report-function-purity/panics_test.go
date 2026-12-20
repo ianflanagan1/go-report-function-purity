@@ -18,8 +18,8 @@ func TestReportPanicsPrintsWhetherEachFunctionCanPanic(t *testing.T) {
 	}
 
 	for _, want := range []string{
-		"example.com/fixture\n✅ Double\n",
-		"❌ (*Counter).Reset\npointer-field-read if the receiver is nil 1/1: a nil pointer, at fixture.go:",
+		"example.com/fixture\n✅ fixture.Double\n",
+		"❌ (*fixture.Counter).Reset\npointer-field-read if the receiver is nil 1/1: a nil pointer, at fixture.go:",
 	} {
 		if !strings.Contains(got.stdout, want) {
 			t.Errorf("report-panics printed\n%s\nwithout\n%s", got.stdout, want)
