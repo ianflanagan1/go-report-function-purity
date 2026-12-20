@@ -153,7 +153,10 @@ parameter as code-running where the body doesn't show it makes each call run
 the methods of what it passes there, and lists those that have no entry.
 
 A proven function that runs code its caller supplies names the parameters it
-runs it through: `✅ Map: runs its caller's code through f`.
+runs it through: `✅ Map: runs its caller's code through f`. One that makes a
+string of a slice's bytes without copying them names the parameters whose
+bytes the string shares, since its caller can change those later:
+`✅ View: makes a string that shares the bytes of b`.
 
 Each function is listed by name under its package, a method with its receiver
 type first. Positions in failures are relative to the current directory,

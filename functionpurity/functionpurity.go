@@ -216,19 +216,16 @@ func (u uncataloged) text() string {
 	return strings.Join(names, ", ")
 }
 
-// line returns f's entry in the report: its verdict, and for a function
-// not proven, a line for each aspect it fails, with that aspect's first
-// failure and how many failures the aspect has, then a line for the
-// functions of the standard library with no catalog entry that its failures
-// go through, or the types whose methods they are where no code names them,
-// with how many of its failures do.
+// line returns f's entry in the report: its verdict, for a proven function
+// what its proof leaves to its caller, and for a function not proven, a line
+// for each aspect it fails, with that aspect's first failure and how many
+// failures the aspect has, then a line for the functions of the standard
+// library with no catalog entry that its failures go through, or the types
+// whose methods they are where no code names them, with how many of its
+// failures do.
 func line(root string, f Function) string {
 	if f.Verdict.Proven() {
-		entry := "✅ " + f.Name
-		if len(f.Verdict.CodeRunningParameters) > 0 {
-			entry += ": runs its caller's code through " + strings.Join(f.Verdict.CodeRunningParameters, ", ")
-		}
-		return entry + "\n"
+		return "✅ " + f.Name + leftToCaller(f.Verdict) + "\n"
 	}
 	var entry strings.Builder
 	entry.WriteString("❌ " + f.Name + "\n")
@@ -240,6 +237,24 @@ func line(root string, f Function) string {
 			through.failures, len(f.Verdict.Failures), through.text())
 	}
 	return entry.String()
+}
+
+// leftToCaller returns what the entry of a proven function whose verdict is
+// v says after its name, which is what the proof leaves to its caller: the
+// parameters it runs its caller's code through, and those whose bytes a
+// string that it makes shares, which the caller can change later.
+func leftToCaller(v provenpurity.Verdict) string {
+	var left []string
+	if len(v.CodeRunningParameters) > 0 {
+		left = append(left, "runs its caller's code through "+strings.Join(v.CodeRunningParameters, ", "))
+	}
+	if len(v.SharedParameters) > 0 {
+		left = append(left, "makes a string that shares the bytes of "+strings.Join(v.SharedParameters, ", "))
+	}
+	if len(left) == 0 {
+		return ""
+	}
+	return ": " + strings.Join(left, "; ")
 }
 
 // failureText returns what a failure report says of f: its cause, where it

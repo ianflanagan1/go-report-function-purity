@@ -12,6 +12,12 @@ func proven(codeRunning ...string) provenpurity.Verdict {
 	return provenpurity.Verdict{Failures: nil, CodeRunningParameters: codeRunning, ResultRunningParameters: nil, ShallowChangedParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: nil}
 }
 
+// sharing is the verdict of a proven function that runs its caller's code
+// through codeRunning, and makes a string that shares the bytes of shared.
+func sharing(codeRunning []string, shared []string) provenpurity.Verdict {
+	return provenpurity.Verdict{Failures: nil, CodeRunningParameters: codeRunning, ResultRunningParameters: nil, ShallowChangedParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: shared}
+}
+
 func failing(failures ...provenpurity.Failure) provenpurity.Verdict {
 	return provenpurity.Verdict{Failures: failures, CodeRunningParameters: nil, ResultRunningParameters: nil, ShallowChangedParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: nil}
 }
@@ -84,6 +90,24 @@ func TestAProvenFunctionNamesTheParametersThroughWhichItRunsItsCallersCode(t *te
 ✅ Map: runs its caller's code through f, g
 
 1 functions: 1 proven, 0 not proven.
+`
+	if got != want {
+		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestAProvenFunctionNamesTheParametersWhoseBytesAStringItMakesShares(t *testing.T) {
+	t.Parallel()
+	got := functionpurity.Render("/root", []functionpurity.Function{
+		function("example.com/a", "View", sharing(nil, []string{"b", "c"})),
+		function("example.com/a", "Each", sharing([]string{"f"}, []string{"b"})),
+	})
+
+	want := `example.com/a
+✅ View: makes a string that shares the bytes of b, c
+✅ Each: runs its caller's code through f; makes a string that shares the bytes of b
+
+2 functions: 2 proven, 0 not proven.
 `
 	if got != want {
 		t.Errorf("Render gave\n%s\nwant\n%s", got, want)
