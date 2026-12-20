@@ -9,17 +9,17 @@ import (
 )
 
 func proven(codeRunning ...string) provenpurity.Verdict {
-	return provenpurity.Verdict{Failures: nil, CodeRunningParameters: codeRunning, ResultRunningParameters: nil, ShallowChangedParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: nil}
+	return provenpurity.Verdict{Failures: nil, CodeRunningParameters: codeRunning, ResultRunningParameters: nil, ShallowChangedParameters: nil, ArgumentFilledParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: nil}
 }
 
 // sharing is the verdict of a proven function that runs its caller's code
 // through codeRunning, and makes a string that shares the bytes of shared.
 func sharing(codeRunning []string, shared []string) provenpurity.Verdict {
-	return provenpurity.Verdict{Failures: nil, CodeRunningParameters: codeRunning, ResultRunningParameters: nil, ShallowChangedParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: shared}
+	return provenpurity.Verdict{Failures: nil, CodeRunningParameters: codeRunning, ResultRunningParameters: nil, ShallowChangedParameters: nil, ArgumentFilledParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: shared}
 }
 
 func failing(failures ...provenpurity.Failure) provenpurity.Verdict {
-	return provenpurity.Verdict{Failures: failures, CodeRunningParameters: nil, ResultRunningParameters: nil, ShallowChangedParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: nil}
+	return provenpurity.Verdict{Failures: failures, CodeRunningParameters: nil, ResultRunningParameters: nil, ShallowChangedParameters: nil, ArgumentFilledParameters: nil, GivesActingCode: false, ConvertedTypeParameters: nil, SharedParameters: nil}
 }
 
 func failure(aspect provenpurity.Aspect, cause string, position string, via ...string) provenpurity.Failure {
