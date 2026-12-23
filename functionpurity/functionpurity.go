@@ -242,12 +242,12 @@ func line(root string, f Function) string {
 
 // leftToCaller returns what the entry of a proven function whose verdict is
 // v says after its name, which is what the proof leaves to its caller: the
-// parameters it runs its caller's code through, and those whose bytes a
+// parameters it may run its caller's code through, and those whose bytes a
 // string that it makes shares, which the caller can change later.
 func leftToCaller(v provenpurity.Verdict) string {
 	var left []string
 	if len(v.CodeRunningParameters) > 0 {
-		left = append(left, "runs its caller's code through "+strings.Join(v.CodeRunningParameters, ", "))
+		left = append(left, "code-running parameters: "+strings.Join(v.CodeRunningParameters, ", "))
 	}
 	if len(v.SharedParameters) > 0 {
 		left = append(left, "makes a string that shares the bytes of "+strings.Join(v.SharedParameters, ", "))

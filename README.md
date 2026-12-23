@@ -152,10 +152,11 @@ uncovers no other behind it. One that says more can: an entry that tags a
 parameter as code-running where the body doesn't show it makes each call run
 the methods of what it passes there, and lists those that have no entry.
 
-A proven function that runs code its caller supplies names the parameters it
-runs it through: `✅ iter.Map: runs its caller's code through f`. One that makes a
-string of a slice's bytes without copying them names the parameters whose
-bytes the string shares, since its caller can change those later:
+A proven function that may run code its caller supplies, itself or through a
+function it calls, names the parameters it may run it through: `✅ iter.Map:
+code-running parameters: f`. One that makes a string of a slice's bytes
+without copying them names the parameters whose bytes the string shares,
+since its caller can change those later:
 `✅ text.View: makes a string that shares the bytes of b`.
 
 Each function is listed under its package's import path, by its name qualified

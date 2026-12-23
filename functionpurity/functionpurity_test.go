@@ -80,14 +80,14 @@ within-run-platform-variance 1/1: panic reads runtime-settings, at a/b/b.go:7:2
 	}
 }
 
-func TestAProvenFunctionNamesTheParametersThroughWhichItRunsItsCallersCode(t *testing.T) {
+func TestAProvenFunctionNamesItsCodeRunningParameters(t *testing.T) {
 	t.Parallel()
 	got := functionpurity.Render("/root", []functionpurity.Function{
 		function("example.com/a", "Map", proven("f", "g")),
 	})
 
 	want := `example.com/a
-✅ Map: runs its caller's code through f, g
+✅ Map: code-running parameters: f, g
 
 1 functions: 1 proven, 0 not proven.
 `
@@ -105,7 +105,7 @@ func TestAProvenFunctionNamesTheParametersWhoseBytesAStringItMakesShares(t *test
 
 	want := `example.com/a
 ✅ View: makes a string that shares the bytes of b, c
-✅ Each: runs its caller's code through f; makes a string that shares the bytes of b
+✅ Each: code-running parameters: f; makes a string that shares the bytes of b
 
 2 functions: 2 proven, 0 not proven.
 `
