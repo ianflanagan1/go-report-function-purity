@@ -120,7 +120,7 @@ func wayName(f provennonthrowing.Failure) string {
 	default:
 		name += " if " + f.NilParameter + " is nil"
 	}
-	if f.Goroutine {
+	if f.Goroutine == provennonthrowing.GoroutineStarted {
 		name += " in a goroutine"
 	}
 	return name

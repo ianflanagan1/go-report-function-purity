@@ -16,15 +16,15 @@ func function(name string, failures ...provennonthrowing.Failure) functionpanics
 func outOfRange(position string, via ...string) provennonthrowing.Failure {
 	return provennonthrowing.Failure{
 		Operation: "slice-index-read", Cause: "the index can be out of range", Thrown: provennonthrowing.ThrownByRuntime,
-		ThrownType: "", NilParameter: "", Goroutine: false, Later: false, Position: position, Via: via,
+		ThrownType: "", NilParameter: "", Goroutine: provennonthrowing.GoroutineOwn, Timing: provennonthrowing.TimingInCall, Position: position, Via: via,
 	}
 }
 
 // statement is a panic statement with a string.
-func statement(position string, inGoroutine bool) provennonthrowing.Failure {
+func statement(position string, goroutine provennonthrowing.GoroutineKind) provennonthrowing.Failure {
 	return provennonthrowing.Failure{
 		Operation: "panic", Cause: "a panic statement", Thrown: provennonthrowing.ThrownPlain,
-		ThrownType: "string", NilParameter: "", Goroutine: inGoroutine, Later: false, Position: position, Via: nil,
+		ThrownType: "string", NilParameter: "", Goroutine: goroutine, Timing: provennonthrowing.TimingInCall, Position: position, Via: nil,
 	}
 }
 
@@ -32,7 +32,7 @@ func statement(position string, inGoroutine bool) provennonthrowing.Failure {
 func nilParameter(name string, position string) provennonthrowing.Failure {
 	return provennonthrowing.Failure{
 		Operation: "pointer-field-read", Cause: "a nil pointer", Thrown: provennonthrowing.ThrownByRuntime,
-		ThrownType: "", NilParameter: name, Goroutine: false, Later: false, Position: position, Via: nil,
+		ThrownType: "", NilParameter: name, Goroutine: provennonthrowing.GoroutineOwn, Timing: provennonthrowing.TimingInCall, Position: position, Via: nil,
 	}
 }
 
@@ -54,7 +54,7 @@ panic 1/1: a panic statement with a value of type string, at a.go:5:2
 2 functions: 1 proven, 1 not proven.
 `,
 		function("Double"),
-		function("Sum", outOfRange("/root/a.go:4:9"), statement("/root/a.go:5:2", false), outOfRange("/root/a.go:6:9")),
+		function("Sum", outOfRange("/root/a.go:4:9"), statement("/root/a.go:5:2", provennonthrowing.GoroutineOwn), outOfRange("/root/a.go:6:9")),
 	)
 }
 
@@ -79,7 +79,7 @@ panic in a goroutine 1/1: a panic statement with a value of type string, at a.go
 
 1 functions: 0 proven, 1 not proven.
 `,
-		function("Start", statement("/root/a.go:4:9", false), statement("/root/a.go:5:9", true)),
+		function("Start", statement("/root/a.go:4:9", provennonthrowing.GoroutineOwn), statement("/root/a.go:5:9", provennonthrowing.GoroutineStarted)),
 	)
 }
 
@@ -114,7 +114,7 @@ and 1 more ways
 `,
 		function("Run", outOfRange("/root/a.go:8:9", "example.com/a.at"), outOfRange("/root/a.go:9:9"),
 			nilParameter("a", "/root/a.go:1:1"), nilParameter("b", "/root/a.go:2:1"), nilParameter("c", "/root/a.go:3:1"),
-			nilParameter("d", "/root/a.go:4:1"), statement("/root/a.go:7:1", true)),
+			nilParameter("d", "/root/a.go:4:1"), statement("/root/a.go:7:1", provennonthrowing.GoroutineStarted)),
 	)
 }
 
