@@ -78,9 +78,13 @@ func uncatalogedFunctions(unproven []Function) string {
 			holder, method := splitMethod(name)
 			methods[holder] = append(methods[holder], method)
 		}
-		only := len(callees)+len(holders) == 1 && through.failures == len(f.Verdict.Failures)
-		functions.add(callees, only)
-		types.add(holders, only)
+		if len(callees)+len(holders) == 1 && through.failures == len(f.Verdict.Failures) {
+			functions.addOnly(callees)
+			types.addOnly(holders)
+		} else {
+			functions.add(callees)
+			types.add(holders)
+		}
 	}
 	return namedSection(functions) + heldSection(types, methods)
 }
@@ -130,14 +134,19 @@ func newCauses() causes {
 	return causes{stopped: map[string]int{}, alone: map[string]int{}}
 }
 
-// add counts one function that fails through each of names, which are, where
-// only is set, its only cause.
-func (c causes) add(names []string, only bool) {
+// add counts one function that fails through each of names.
+func (c causes) add(names []string) {
 	for _, name := range names {
 		c.stopped[name]++
-		if only {
-			c.alone[name]++
-		}
+	}
+}
+
+// addOnly counts one function that fails through each of names, which are
+// its only cause.
+func (c causes) addOnly(names []string) {
+	c.add(names)
+	for _, name := range names {
+		c.alone[name]++
 	}
 }
 
