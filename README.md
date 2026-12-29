@@ -82,13 +82,13 @@ github.com/ianflanagan1/clikit
 …
 ✅ clikit.findCommand
 ❌ clikit.ignoreHelp
-ambient-read 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
+mutable-ambient-read 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
 ambient-write 1/2: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
 argument-changing(err) 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, so it may change what it is passed, at clikit.go:122:14
 identity-reading(err) 1/3: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, so it may compare what it is passed by identity, at clikit.go:122:14
 within-run-platform-variance 1/1: errors.Is runs code through its err, from what flag.ErrHelp holds, which the check can't trace, at clikit.go:122:14
 ❌ clikit.writeUsage
-ambient-read 1/2: (*flag.FlagSet).PrintDefaults reads global-state, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
+mutable-ambient-read 1/2: (*flag.FlagSet).PrintDefaults reads global-state, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
 ambient-write 1/1: (*flag.FlagSet).PrintDefaults writes console, at clikit.go:134:23 via (*flag.FlagSet).PrintDefaults
 
 5 functions: 1 proven, 4 not proven.
@@ -104,7 +104,7 @@ operation-catalog has no entry for, as some of basicimporter's do:
 
 ```
 ❌ main.main
-ambient-read 1/17: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
+mutable-ambient-read 1/17: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
 ambient-write 1/56: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
 within-run-platform-variance 1/11: (*os.File).ReadFrom runs code through its r, from what os.Args holds, which the check can't trace, at cmd/basicimporter/main.go:26:22
 foreign-code 1/1: internal/poll.fdopendir has no Go body the check can read, at cmd/basicimporter/main.go:26:22 via (*internal/poll.FD).OpenDir

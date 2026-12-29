@@ -59,7 +59,7 @@ func TestTheReportListsEachFunctionUnderItsPackageWithItsVerdict(t *testing.T) {
 			},
 		)),
 		function("example.com/a/b", "Later", failing(
-			failure(provenpurity.AspectAmbientRead, "time.Now reads clock", "/root/a/b/b.go:6:9", "clock.Now", "clock.read"),
+			failure(provenpurity.AspectMutableAmbientRead, "time.Now reads clock", "/root/a/b/b.go:6:9", "clock.Now", "clock.read"),
 			failure(provenpurity.AspectWithinRunPlatformVariance, "panic reads runtime-settings", "/root/a/b/b.go:7:2"),
 		)),
 	})
@@ -70,7 +70,7 @@ func TestTheReportListsEachFunctionUnderItsPackageWithItsVerdict(t *testing.T) {
 argument-changing(this) 1/1: pointer-field-write changes what its x is bound to, at a/a.go:10:2
 example.com/a/b
 ❌ Later
-ambient-read 1/1: time.Now reads clock, at a/b/b.go:6:9 via clock.Now > clock.read
+mutable-ambient-read 1/1: time.Now reads clock, at a/b/b.go:6:9 via clock.Now > clock.read
 within-run-platform-variance 1/1: panic reads runtime-settings, at a/b/b.go:7:2
 
 3 functions: 1 proven, 2 not proven.
@@ -118,13 +118,13 @@ func TestAPositionOutsideTheRootStaysAbsolute(t *testing.T) {
 	t.Parallel()
 	got := functionpurity.Render("/root", []functionpurity.Function{
 		function("example.com/a", "A", failing(
-			failure(provenpurity.AspectAmbientRead, "yaml init reads global-state", "/mod/yaml/decode.go:335:19"),
+			failure(provenpurity.AspectMutableAmbientRead, "yaml init reads global-state", "/mod/yaml/decode.go:335:19"),
 		)),
 	})
 
 	want := `example.com/a
 ❌ A
-ambient-read 1/1: yaml init reads global-state, at /mod/yaml/decode.go:335:19
+mutable-ambient-read 1/1: yaml init reads global-state, at /mod/yaml/decode.go:335:19
 
 1 functions: 0 proven, 1 not proven.
 `
@@ -137,16 +137,16 @@ func TestEachFailedAspectShowsItsFirstFailureAndHowManyFailuresItHas(t *testing.
 	t.Parallel()
 	got := functionpurity.Render("/root", []functionpurity.Function{
 		function("example.com/a", "Run", failing(
-			failure(provenpurity.AspectAmbientRead, "time.Now reads clock", "/root/a.go:4:9"),
+			failure(provenpurity.AspectMutableAmbientRead, "time.Now reads clock", "/root/a.go:4:9"),
 			failure(provenpurity.AspectAmbientWrite, "os.Setenv writes environment", "/root/a.go:5:2"),
-			failure(provenpurity.AspectAmbientRead, "os.Getenv reads environment", "/root/a.go:6:9"),
-			failure(provenpurity.AspectAmbientRead, "rand.Int reads randomness", "/root/a.go:7:9"),
+			failure(provenpurity.AspectMutableAmbientRead, "os.Getenv reads environment", "/root/a.go:6:9"),
+			failure(provenpurity.AspectMutableAmbientRead, "rand.Int reads randomness", "/root/a.go:7:9"),
 		)),
 	})
 
 	want := `example.com/a
 ❌ Run
-ambient-read 1/3: time.Now reads clock, at a.go:4:9
+mutable-ambient-read 1/3: time.Now reads clock, at a.go:4:9
 ambient-write 1/1: os.Setenv writes environment, at a.go:5:2
 
 1 functions: 0 proven, 1 not proven.
@@ -160,23 +160,23 @@ func TestAFunctionNotProvenNamesTheUncatalogedStandardLibraryFunctionsItsFailure
 	t.Parallel()
 	got := functionpurity.Render("/root", []functionpurity.Function{
 		function("example.com/a", "ParseHost", failing(
-			uncataloged("net/netip.ParseAddr", provenpurity.AspectAmbientRead, "unique.Make reads global-state", "/root/a.go:4:9", "net/netip.ParseAddr", "unique.Make"),
+			uncataloged("net/netip.ParseAddr", provenpurity.AspectMutableAmbientRead, "unique.Make reads global-state", "/root/a.go:4:9", "net/netip.ParseAddr", "unique.Make"),
 			uncataloged("net/netip.ParseAddr", provenpurity.AspectAmbientWrite, "unique.Make writes global-state", "/root/a.go:4:9", "net/netip.ParseAddr", "unique.Make"),
 		)),
 		function("example.com/a", "Stamp", failing(
-			failure(provenpurity.AspectAmbientRead, "time.Now reads clock", "/root/a.go:9:9"),
-			uncataloged("regexp.MustCompile", provenpurity.AspectAmbientRead, "sync.Pool reads global-state", "/root/a.go:10:9", "regexp.MustCompile"),
+			failure(provenpurity.AspectMutableAmbientRead, "time.Now reads clock", "/root/a.go:9:9"),
+			uncataloged("regexp.MustCompile", provenpurity.AspectMutableAmbientRead, "sync.Pool reads global-state", "/root/a.go:10:9", "regexp.MustCompile"),
 			uncataloged("net/netip.ParseAddr", provenpurity.AspectAmbientWrite, "unique.Make writes global-state", "/root/a.go:11:9", "net/netip.ParseAddr", "unique.Make"),
 		)),
 	})
 
 	want := `example.com/a
 ❌ ParseHost
-ambient-read 1/1: unique.Make reads global-state, at a.go:4:9 via net/netip.ParseAddr > unique.Make
+mutable-ambient-read 1/1: unique.Make reads global-state, at a.go:4:9 via net/netip.ParseAddr > unique.Make
 ambient-write 1/1: unique.Make writes global-state, at a.go:4:9 via net/netip.ParseAddr > unique.Make
 through uncataloged standard library, 2 of 2 failures: net/netip.ParseAddr
 ❌ Stamp
-ambient-read 1/2: time.Now reads clock, at a.go:9:9
+mutable-ambient-read 1/2: time.Now reads clock, at a.go:9:9
 ambient-write 1/1: unique.Make writes global-state, at a.go:11:9 via net/netip.ParseAddr > unique.Make
 through uncataloged standard library, 2 of 3 failures: net/netip.ParseAddr, regexp.MustCompile
 
@@ -231,10 +231,10 @@ func TestAMethodReachedOnlyThroughAValuesTypeIsListedUnderTheTypeApartFromTheFun
 	got := functionpurity.Render("/root", []functionpurity.Function{
 		function("example.com/a", "Print", failing(
 			goingThrough(provenpurity.Uncataloged{Named: nil, Held: []string{"(*text/tabwriter.Writer).Flush", "(*text/tabwriter.Writer).Init"}},
-				provenpurity.AspectAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
+				provenpurity.AspectMutableAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
 		)),
 		function("example.com/a", "Log", failing(
-			failure(provenpurity.AspectAmbientRead, "time.Now reads clock", "/root/a.go:8:9"),
+			failure(provenpurity.AspectMutableAmbientRead, "time.Now reads clock", "/root/a.go:8:9"),
 			goingThrough(provenpurity.Uncataloged{Named: []string{"math/rand.Int"}, Held: []string{"(*text/tabwriter.Writer).Write", "(*math/rand.Rand).Int"}},
 				provenpurity.AspectAmbientWrite, "a write", "/root/a.go:9:9", "math/rand.Int"),
 		)),
@@ -242,10 +242,10 @@ func TestAMethodReachedOnlyThroughAValuesTypeIsListedUnderTheTypeApartFromTheFun
 
 	want := `example.com/a
 ❌ Print
-ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
+mutable-ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
 through uncataloged standard library, 1 of 1 failures: methods of *text/tabwriter.Writer
 ❌ Log
-ambient-read 1/1: time.Now reads clock, at a.go:8:9
+mutable-ambient-read 1/1: time.Now reads clock, at a.go:8:9
 ambient-write 1/1: a write, at a.go:9:9 via math/rand.Int
 through uncataloged standard library, 1 of 2 failures: math/rand.Int, methods of *math/rand.Rand, methods of *text/tabwriter.Writer
 
@@ -268,20 +268,20 @@ func TestAMethodThatAnyFunctionNamesIsListedOnlyAmongTheFunctionsTheCodeNames(t 
 	got := functionpurity.Render("/root", []functionpurity.Function{
 		function("example.com/a", "Flush", failing(
 			goingThrough(provenpurity.Uncataloged{Named: []string{"(*text/tabwriter.Writer).Flush"}, Held: []string{"(*text/tabwriter.Writer).Flush"}},
-				provenpurity.AspectAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
+				provenpurity.AspectMutableAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
 		)),
 		function("example.com/a", "Print", failing(
 			goingThrough(provenpurity.Uncataloged{Named: nil, Held: []string{"(*text/tabwriter.Writer).Flush"}},
-				provenpurity.AspectAmbientRead, "a read", "/root/a.go:8:9", "(*text/tabwriter.Writer).Flush"),
+				provenpurity.AspectMutableAmbientRead, "a read", "/root/a.go:8:9", "(*text/tabwriter.Writer).Flush"),
 		)),
 	})
 
 	want := `example.com/a
 ❌ Flush
-ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
+mutable-ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
 through uncataloged standard library, 1 of 1 failures: (*text/tabwriter.Writer).Flush
 ❌ Print
-ambient-read 1/1: a read, at a.go:8:9 via (*text/tabwriter.Writer).Flush
+mutable-ambient-read 1/1: a read, at a.go:8:9 via (*text/tabwriter.Writer).Flush
 through uncataloged standard library, 1 of 1 failures: methods of *text/tabwriter.Writer
 
 2 functions: 0 proven, 2 not proven.
@@ -299,13 +299,13 @@ func TestTheReportLeavesOutTheFunctionsTheCodeNamesWhereItNamesNone(t *testing.T
 	got := functionpurity.Render("/root", []functionpurity.Function{
 		function("example.com/a", "Print", failing(
 			goingThrough(provenpurity.Uncataloged{Named: nil, Held: []string{"(*text/tabwriter.Writer).Flush"}},
-				provenpurity.AspectAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
+				provenpurity.AspectMutableAmbientRead, "a read", "/root/a.go:4:9", "(*text/tabwriter.Writer).Flush"),
 		)),
 	})
 
 	want := `example.com/a
 ❌ Print
-ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
+mutable-ambient-read 1/1: a read, at a.go:4:9 via (*text/tabwriter.Writer).Flush
 through uncataloged standard library, 1 of 1 failures: methods of *text/tabwriter.Writer
 
 1 functions: 0 proven, 1 not proven.
