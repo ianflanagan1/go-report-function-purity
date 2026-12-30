@@ -55,11 +55,10 @@ the Go projects in `~/projects/go` share) lists their modules, this module's
 among them. While that workspace is in use, the preset skips its `go mod
 tidy` step, which can't resolve unpublished modules, and prints a notice.
 
-Parallel agent sessions each work in a slot of the worktree pool
-(`task pool:start`; see `~/projects/go/pool-worktrees/README.md`), configured by
-`.config/pool-worktrees.toml`. A slot is at `~/pool-worktrees/go/reports/function-purity/slot-NN`,
-so a path to anything outside the repository must not be relative: each slot
-gets its own `go.work`, written from the main checkout's with the slot's path in
-place of the main checkout's.
+Parallel agent sessions each work in a pool worktree (see
+`~/projects/go/pool-worktrees/README.md`), so a path to anything outside the
+repository must not be relative: each pool worktree gets its own `go.work`,
+written from the main checkout's with the pool worktree's path in place of the
+main checkout's.
 
 @~/projects/go/pool-worktrees/AGENT.md
